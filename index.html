@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meme Caption Lab 🎭</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background:url(images.jpg);
+  color: white;
+  margin: 0;
+  text-align: center;
+}
+header {
+background: #1f1f1f;
+  padding: 20px;
+  border-bottom: 4px solid #ffcc00;
+}
+.meme-form {
+  background: #1f1f1f;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 500px;
+}
+.meme-form input, select {
+  width: 90%;
+  padding: 10px;
+  margin: 10px;
+  border: none;
+  border-radius: 10px;
+}
+button {
+  background: #ffcc00;
+  border: none;
+  padding: 10px 20px;
+  margin: 10px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover {
+  background: #ffaa00;
+}
+.gallery {
+  margin: 20px;
+}
+.meme-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+.meme {
+  background: #222;
+  padding: 10px;
+  border-radius: 15px;
+  box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+.meme img {
+  width: 100%;
+  border-radius: 10px;
+}
+.caption {
+  margin-top: 10px;
+  font-size: 16px;
+}
+.action-btns {
+  margin-top: 10px;
+}
+.action-btns button {
+  margin: 5px;
+  font-size: 14px;
+}
+footer{
+  position: relative;
+  top: 90px;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Meme Thirai 🎭</h1>
+  <p>Create • Edit • Delete your funniest Tamil memes!</p>
+</header>
+
+<section class="meme-form">
+  <h2>Add / Edit Meme</h2>
+  <label>Select Template:</label>
+  <select id="templateSelect">
+    <option value="123.jpg">Vadivelu</option>
+    <option value="1234.jpg">Santhanam</option>
+    <option value="12345.jpg">Other</option>
+  </select>
+
+  <input type="text" id="captionInput" placeholder="Enter caption here...">
+  <button id="createBtn">Create Meme</button>
+  <button id="updateBtn" style="display:none;">Update Meme</button>
+</section>
+
+<section class="gallery">
+  <h2 style="color: #2e2929;">🖼️ Meme Gallery</h2>
+  <div id="memeContainer" class="meme-container"></div>
+</section>
+
+<footer>
+  <p style="color: black;">© 2025 Meme Caption Lab | Laugh and Create 😎</p>
+</footer>
+
+<script>
+let memes = JSON.parse(localStorage.getItem('memes')) || [];
+let editIndex = null;
+
+const memeContainer = document.getElementById('memeContainer');
+const createBtn = document.getElementById('createBtn');
+const updateBtn = document.getElementById('updateBtn');
+const captionInput = document.getElementById('captionInput');
+const templateSelect = document.getElementById('templateSelect');
+
+// Display all memes
+function renderMemes() {
+  memeContainer.innerHTML = '';
+  memes.forEach((meme, index) => {
+    const memeDiv = document.createElement('div');
+    memeDiv.classList.add('meme');
+    memeDiv.innerHTML = `
+      <img src="${meme.image}" alt="Meme">
+      <p class="caption">${meme.caption}</p>
+      <div class="action-btns">
+        <button onclick="editMeme(${index})">✏️ Edit</button>
+        <button onclick="deleteMeme(${index})">🗑️ Delete</button>
+      </div>
+    `;
+    memeContainer.appendChild(memeDiv);
+  });
+}
+
+// Add meme
+createBtn.addEventListener('click', () => {
+  const newMeme = {
+    image: templateSelect.value,
+    caption: captionInput.value.trim()
+  };
+  if (newMeme.caption === '') {
+    alert("Please enter a caption!");
+    return;
+  }
+  memes.push(newMeme);
+  localStorage.setItem('memes', JSON.stringify(memes));
+  captionInput.value = '';
+  renderMemes();
+});
+
+// Edit meme
+function editMeme(index) {
+  const meme = memes[index];
+  captionInput.value = meme.caption;
+  templateSelect.value = meme.image;
+  editIndex = index;
+  createBtn.style.display = 'none';
+  updateBtn.style.display = 'inline-block';
+}
+
+// Update meme
+updateBtn.addEventListener('click', () => {
+  memes[editIndex].caption = captionInput.value;
+  memes[editIndex].image = templateSelect.value;
+  localStorage.setItem('memes', JSON.stringify(memes));
+  captionInput.value = '';
+  createBtn.style.display = 'inline-block';
+  updateBtn.style.display = 'none';
+  renderMemes();
+});
+
+// Delete meme
+function deleteMeme(index) {
+  memes.splice(index, 1);
+  localStorage.setItem('memes', JSON.stringify(memes));
+  renderMemes();
+}
+
+// Initialize
+renderMemes();
+</script>
+</body>
+</html> 
